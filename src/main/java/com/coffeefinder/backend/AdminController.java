@@ -12,8 +12,12 @@ import java.util.UUID;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -88,6 +92,46 @@ public class AdminController {
     public ResponseEntity<?> allCafes(HttpSession session) {
         if (!isAdmin(session)) return ResponseEntity.status(403).body("Error: Admin only.");
         return ResponseEntity.ok(cafeRepository.findAll());
+    }
+
+    /** Promote / demote a user. Body: { "role": "ADMIN" } or { "role": "CUSTOMER" }. */
+    @PutMapping("/users/{email}/role")
+    public ResponseEntity<String> setUserRole(@PathVariable String email,
+                                              @RequestBody Map<String, String> body,
+                                              HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(403).body("Error: Admin only.");
+        String me = (String) session.getAttribute("userEmail");
+        String role = body == null ? null : body.get("role");
+        if (role == null) return ResponseEntity.badRequest().body("Error: Role is required.");
+        String normalized = role.trim().toUpperCase();
+        if (!normalized.equals("ADMIN") && !normalized.equals("CUSTOMER") && !normalized.equals("USER")) {
+            return ResponseEntity.badRequest().body("Error: Role must be ADMIN or CUSTOMER.");
+        }
+        if (normalized.equals("USER")) normalized = "CUSTOMER";
+
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) return ResponseEntity.status(404).body("Error: User not found.");
+
+        if (email.equalsIgnoreCase(me) && !"ADMIN".equals(normalized)) {
+            return ResponseEntity.badRequest().body("Error: You cannot demote your own admin account.");
+        }
+
+        user.role = normalized;
+        userRepository.save(user);
+        return ResponseEntity.ok("Role updated.");
+    }
+
+    @DeleteMapping("/users/{email}")
+    public ResponseEntity<String> deleteUser(@PathVariable String email, HttpSession session) {
+        if (!isAdmin(session)) return ResponseEntity.status(403).body("Error: Admin only.");
+        String me = (String) session.getAttribute("userEmail");
+        if (email.equalsIgnoreCase(me)) {
+            return ResponseEntity.badRequest().body("Error: You cannot delete your own account.");
+        }
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) return ResponseEntity.status(404).body("Error: User not found.");
+        userRepository.delete(user);
+        return ResponseEntity.ok("User deleted.");
     }
 
     @PostMapping(value = "/cafes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
