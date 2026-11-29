@@ -719,7 +719,9 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
 
-const API_BASE = 'https://cafefinder-nzgc.onrender.com';
+const API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  ? (location.port === '8080' ? '' : 'http://localhost:8080')
+  : '';
     let map = L.map('map', { zoomControl: false }).setView([7.3080, 125.6847], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
 
@@ -776,24 +778,15 @@ const API_BASE = 'https://cafefinder-nzgc.onrender.com';
         const res = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
         if (res.ok) {
           document.getElementById('authScreen').style.display = 'none';
-              window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const res = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
-        if (res.ok) {
-          document.getElementById('authScreen').style.display = 'none';
-          
-          const meData = await res.json();
-          console.log("Ang role ng naka-login ay:", meData); 
 
+          const meData = await res.json();
           const adminBtn = document.getElementById('adminBtn');
           const customerProfileBtn = document.getElementById('customerProfileBtn');
 
           if (meData && meData.role && meData.role.toUpperCase().includes('ADMIN')) {
             if (adminBtn) adminBtn.style.display = 'grid';
             if (customerProfileBtn) customerProfileBtn.style.display = 'none';
-          }
-
-          else {
+          } else {
             if (adminBtn) adminBtn.style.display = 'none';
             if (customerProfileBtn) customerProfileBtn.style.display = 'grid';
           }
@@ -806,16 +799,6 @@ const API_BASE = 'https://cafefinder-nzgc.onrender.com';
       } catch {
         document.getElementById('authScreen').style.display = 'flex';
       }
-    });
-          await loadFavorites();
-          fetchCafes();
-        } else {
-          document.getElementById('authScreen').style.display = 'flex';
-        }
-      } catch {
-        document.getElementById('authScreen').style.display = 'flex';
-      }
-      
     });
 document.getElementById('loginPassword')?.addEventListener('keydown', e => {
   if (e.key === 'Enter') handleLogin();
@@ -1173,7 +1156,6 @@ function updateFavoriteButtons(cafeId) {
 
    let searchTimeout;
 function searchCafe() {
-  addRecentSearch(query); 
   clearTimeout(searchTimeout);
   searchTimeout = setTimeout(async () => {
     const query = document.getElementById('searchInput').value.trim();
