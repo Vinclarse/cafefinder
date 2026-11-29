@@ -192,10 +192,11 @@
     }
 
     #sidebar {
-      width: var(--sidebar-w); height: 100%;
+      width: var(--sidebar-w); height: 100%; flex-shrink: 0;
       background: var(--surface); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; z-index: 1000;
     }
+    .sidebar-toggle { display: none; }
 
     .brand-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 22px; border-bottom: 1px solid var(--border); }
     .brand-left { display: flex; align-items: center; gap: 12px; }
@@ -312,7 +313,8 @@
 
     .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
 
-    #map { flex: 1; height: 100%; z-index: 1; background: var(--cream); }
+    #mapWrap { position: relative; flex: 1; height: 100%; min-width: 0; }
+    #map { width: 100%; height: 100%; z-index: 1; background: var(--cream); }
     .floating-controls { position: absolute; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
     .map-btn { width: 40px; height: 40px; border-radius: var(--r-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.94); backdrop-filter: blur(8px); display: grid; place-items: center; box-shadow: var(--sh-sm); transition: 0.2s; }
     .map-btn:hover { background: #fff; box-shadow: var(--sh-md); transform: translateY(-1px); }
@@ -344,6 +346,13 @@
       z-index: 1500; overflow-y: auto; transform: translateX(-16px); opacity: 0; pointer-events: none; transition: 0.3s;
     }
     #detailPanel.open { transform: none; opacity: 1; pointer-events: auto; }
+
+    #customerProfilePanel {
+      position: fixed; top: 0; bottom: 0; left: var(--sidebar-w); width: 350px; max-width: 100%;
+      background: var(--surface); border-right: 1px solid var(--border); box-shadow: var(--sh-md);
+      z-index: 1500; overflow-y: auto; transform: translateX(-16px); opacity: 0; pointer-events: none; transition: 0.3s;
+    }
+    #customerProfilePanel.open { transform: none; opacity: 1; pointer-events: auto; }
     
     .dp-cover { position: relative; height: 210px; background: var(--beige); }
     .dp-cover img { width: 100%; height: 100%; object-fit: cover; }
@@ -447,7 +456,8 @@
 
       body { flex-direction: column; }
       #sidebar { width: 100%; height: 52%; position: absolute; bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; border-right: none; box-shadow: 0 -10px 30px rgba(0,0,0,0.12); z-index: 2000; transition: height 0.3s; }
-      #map { height: 100vh; }
+      #mapWrap { height: 100vh; }
+      #map { height: 100%; }
       .sidebar-toggle { display: flex !important; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); width: 56px; height: 22px; background: var(--surface); border: 1px solid var(--border); border-bottom: none; border-radius: var(--r-md) var(--r-md) 0 0; align-items: center; justify-content: center; z-index: 10; }
       #sidebar.collapsed { height: 72px; }
       #sidebar.collapsed .brand-header { opacity: 0; pointer-events: none; }
@@ -455,7 +465,7 @@
       .locate-btn { bottom: calc(52% + 16px); transition: bottom 0.3s; }
       body.sidebar-collapsed .locate-btn { bottom: 88px; }
       .floating-controls { top: 16px; right: 12px; }
-      #detailPanel { left: 0; width: 100%; z-index: 2600; }
+      #detailPanel, #customerProfilePanel { left: 0; width: 100%; z-index: 2600; }
     }
 
 .nav-panel{position:fixed;top:16px;right:68px;width:330px;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:14px;z-index:1800}
@@ -599,17 +609,15 @@
         <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M2,21V19H20V21H2M20,8V5H18V8H20M20,3A2,2 0 0,1 22,5V8A2,2 0 0,1 20,10H18V13A4,4 0 0,1 14,17H8A4,4 0 0,1 4,13V3H20M16,5H6V13A2,2 0 0,0 8,15H14A2,2 0 0,0 16,13V5Z"/></svg></div>
         <div class="brand-text"><h1>Cafe Finder</h1><p>Discover your perfect workspace.</p></div>
       </div>
-                    <div class="header-actions" id="headerActionsContainer" style="display: flex; gap: 6px; align-items: center;"></div>
-        
-                <button class="btn-add-icon" onclick="toggleCustomerProfile()" title="My Profile" style="display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border);">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--espresso)"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
-                </button>
-
-                <a href="admin.html" id="adminBtn" class="btn-add-icon" title="Admin Dashboard" style="display: none; place-items: center; text-decoration: none; background: var(--caramel-soft); color: var(--caramel); border-color: var(--caramel-glow);">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
-                </a>
-                <button class="btn-logout" onclick="logout()" title="Log Out"><svg viewBox="0 0 24 24"><path d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/></svg></button>        
-            </div>
+      <div class="header-actions" id="headerActionsContainer">
+        <button id="customerProfileBtn" class="btn-add-icon" onclick="toggleCustomerProfile()" title="My Profile" style="display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border);">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="var(--espresso)"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
+        </button>
+        <a href="admin.html" id="adminBtn" class="btn-add-icon" title="Admin Dashboard" style="display: none; place-items: center; text-decoration: none; background: var(--caramel-soft); color: var(--caramel); border-color: var(--caramel-glow);">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
+        </a>
+        <button class="btn-logout" onclick="logout()" title="Log Out"><svg viewBox="0 0 24 24"><path d="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/></svg></button>
+      </div>
     </div>
 
     <div class="search-section">
@@ -645,12 +653,14 @@
     </div>
   </div>
 
-  <div id="map"></div>
-  <div class="floating-controls">
-    <button class="map-btn" onclick="map.zoomIn()"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg></button>
-    <button class="map-btn" onclick="map.zoomOut()"><svg viewBox="0 0 24 24"><path d="M19,13H5V11H19V13Z"/></svg></button>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div class="floating-controls">
+      <button class="map-btn" onclick="map.zoomIn()"><svg viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/></svg></button>
+      <button class="map-btn" onclick="map.zoomOut()"><svg viewBox="0 0 24 24"><path d="M19,13H5V11H19V13Z"/></svg></button>
+    </div>
+    <button class="locate-btn" onclick="flyToUser()"><svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/></svg></button>
   </div>
-  <button class="locate-btn" onclick="flyToUser()"><svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/></svg></button>
 
   <div id="navPanel" class="nav-panel" style="display:none;">
     <div class="nav-head">
@@ -678,39 +688,36 @@
     <div class="dp-body" id="dpMenu"></div>
 <div class="dp-body" id="dpReviews"></div>
   </div>
-<div id="customerProfilePanel" style="position: fixed; top: 0; bottom: 0; left: var(--sidebar-w); width: 350px; max-width: 100%; background: var(--surface); border-right: 1px solid var(--border); box-shadow: var(--sh-md); z-index: 1500; overflow-y: auto; transform: translateX(-16px); opacity: 0; pointer-events: none; transition: 0.3s;">
+  <div id="customerProfilePanel">
     <div style="padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);">
-        <h2 style="font-family: var(--font-sans); font-size: 18px;">My Profile</h2>
-        <button onclick="toggleCustomerProfile()" style="border: none; background: none; font-size: 24px; color: var(--muted); cursor: pointer;">&times;</button>
+      <h2 style="font-family: var(--font-sans); font-size: 18px;">My Profile</h2>
+      <button onclick="toggleCustomerProfile()" style="border: none; background: none; font-size: 24px; color: var(--muted); cursor: pointer;">&times;</button>
     </div>
     <div style="padding: 20px;">
+      <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">Recent Searches</h3>
+      <div id="recentSearchesList" style="margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 8px;"></div>
 
-        <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">Recent Searches</h3>
-        <div id="recentSearchesList" style="margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 8px;"></div>
+      <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">Recently Viewed</h3>
+      <div id="recentlyViewedList" style="margin-bottom: 24px;"></div>
 
-        <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">Recently Viewed</h3>
-        <div id="recentlyViewedList" style="margin-bottom: 24px;"></div>
+      <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">My Favorites</h3>
+      <div id="customerFavoritesList"></div>
 
-        <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px;">My Favorites</h3>
-        <div id="customerFavoritesList"></div>
-    </div>
-</div>
-                <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-top: 24px; margin-bottom: 10px; border-top: 1px solid var(--border); padding-top: 20px;">Account Details</h3>
-        <div style="background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
-            <div style="margin-bottom: 10px;">
-                <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600;">Full Name</div>
-                <div style="font-size: 14px; font-weight: 600; color: var(--espresso);">Customer User</div>
-            </div>
-            <div>
-                <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600;">Email Address</div>
-                <div style="font-size: 14px; font-weight: 600; color: var(--espresso);">customer@example.com</div>
-            </div>
+      <h3 style="font-size: 14px; text-transform: uppercase; color: var(--muted); margin-top: 24px; margin-bottom: 10px; border-top: 1px solid var(--border); padding-top: 20px;">Account Details</h3>
+      <div style="background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600;">Full Name</div>
+          <div id="profileName" style="font-size: 14px; font-weight: 600; color: var(--espresso);">—</div>
         </div>
+        <div>
+          <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600;">Email Address</div>
+          <div id="profileEmail" style="font-size: 14px; font-weight: 600; color: var(--espresso);">—</div>
+        </div>
+      </div>
 
-        <button onclick="logout()" style="width: 100%; padding: 12px; background: rgba(217,74,58,0.1); color: var(--danger); border: 1px solid rgba(217,74,58,0.2); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(217,74,58,0.2)'" onmouseout="this.style.background='rgba(217,74,58,0.1)'">
-            Log Out
-        </button>
-
+      <button onclick="logout()" style="width: 100%; padding: 12px; background: rgba(217,74,58,0.1); color: var(--danger); border: 1px solid rgba(217,74,58,0.2); border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(217,74,58,0.2)'" onmouseout="this.style.background='rgba(217,74,58,0.1)'">
+        Log Out
+      </button>
     </div>
   </div>
 
@@ -731,7 +738,7 @@ const API_BASE = (location.hostname === 'localhost' || location.hostname === '12
     let currentFilter = 'all';
     let currentSort = 'distance', hasFix = false, firstFix = true, lastFetchLat = null, lastFetchLon = null;
     let detailCafe = null, reviewSort = 'relevant', myReview = null, pickStars = 0;
-    
+    let currentUser = null;
     let myFavoriteIds = new Set();
 
     const cafeIcon = (isActive = false) => L.divIcon({
@@ -778,19 +785,12 @@ const API_BASE = (location.hostname === 'localhost' || location.hostname === '12
         const res = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
         if (res.ok) {
           document.getElementById('authScreen').style.display = 'none';
-
-          const meData = await res.json();
+          currentUser = await res.json();
           const adminBtn = document.getElementById('adminBtn');
           const customerProfileBtn = document.getElementById('customerProfileBtn');
-
-          if (meData && meData.role && meData.role.toUpperCase().includes('ADMIN')) {
-            if (adminBtn) adminBtn.style.display = 'grid';
-            if (customerProfileBtn) customerProfileBtn.style.display = 'none';
-          } else {
-            if (adminBtn) adminBtn.style.display = 'none';
-            if (customerProfileBtn) customerProfileBtn.style.display = 'grid';
-          }
-
+          const isAdmin = currentUser && currentUser.role && currentUser.role.toUpperCase().includes('ADMIN');
+          if (adminBtn) adminBtn.style.display = isAdmin ? 'grid' : 'none';
+          if (customerProfileBtn) customerProfileBtn.style.display = isAdmin ? 'none' : 'grid';
           await loadFavorites();
           fetchCafes();
         } else {
@@ -848,12 +848,15 @@ document.getElementById('regConfirm')?.addEventListener('keydown', e => {
 
       const meRes = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
       if (meRes.ok) {
-        const meData = await meRes.json();
-
-        if (meData.role === 'ADMIN') {
+        currentUser = await meRes.json();
+        if (currentUser.role === 'ADMIN') {
           window.location.href = 'admin.html';
           return;
         }
+        const adminBtn = document.getElementById('adminBtn');
+        const customerProfileBtn = document.getElementById('customerProfileBtn');
+        if (adminBtn) adminBtn.style.display = 'none';
+        if (customerProfileBtn) customerProfileBtn.style.display = 'grid';
       }
 
       document.getElementById('authScreen').style.opacity = '0';
@@ -1804,49 +1807,13 @@ function simulateNav() {
     onNavPosition();
   }, 400);
 }
-    window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const res = await fetch(`${API_BASE}/api/me`, { credentials: 'include' });
-        if (res.ok) {
-          document.getElementById('authScreen').style.display = 'none';
-          
-          const meData = await res.json();
-          console.log("Ang role ng naka-login ay:", meData); 
-
-          if (meData && meData.role && meData.role.toUpperCase().includes('ADMIN')) {
-            const adminBtn = document.getElementById('adminBtn');
-            if (adminBtn) {
-              adminBtn.style.display = 'grid';
-            }
-          }
-
-          await loadFavorites();
-          fetchCafes();
-        } else {
-          document.getElementById('authScreen').style.display = 'flex';
-        }
-      } catch (err) {
-        console.error("Auth error:", err);
-        document.getElementById('authScreen').style.display = 'flex';
-      }
-    });
-
         let recentSearches = JSON.parse(localStorage.getItem('cf_recentSearches')) || [];
         let recentlyViewed = JSON.parse(localStorage.getItem('cf_recentlyViewed')) || [];
 
         function toggleCustomerProfile() {
             const panel = document.getElementById('customerProfilePanel');
             panel.classList.toggle('open');
-            if (panel.classList.contains('open')) {
-                panel.style.transform = 'none';
-                panel.style.opacity = '1';
-                panel.style.pointerEvents = 'auto';
-                renderCustomerProfile();
-            } else {
-                panel.style.transform = 'translateX(-16px)';
-                panel.style.opacity = '0';
-                panel.style.pointerEvents = 'none';
-            }
+            if (panel.classList.contains('open')) renderCustomerProfile();
         }
 
         function addRecentSearch(query) {
@@ -1864,12 +1831,17 @@ function simulateNav() {
         }
 
         function renderCustomerProfile() {
+            const nameEl = document.getElementById('profileName');
+            const emailEl = document.getElementById('profileEmail');
+            if (nameEl) nameEl.textContent = currentUser?.name || '—';
+            if (emailEl) emailEl.textContent = currentUser?.email || '—';
+
             const searchContainer = document.getElementById('recentSearchesList');
             if (recentSearches.length === 0) {
                 searchContainer.innerHTML = '<span style="font-size: 13px; color: var(--muted);">No recent searches.</span>';
             } else {
                 searchContainer.innerHTML = recentSearches.map(s => `
-                    <span style="background: var(--cream); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;" onclick="document.getElementById('searchInput').value='${s}'; searchCafe(); toggleCustomerProfile();">${s}</span>
+                    <span style="background: var(--cream); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;" onclick="document.getElementById('searchInput').value='${esc(s)}'; searchCafe(); toggleCustomerProfile();">${esc(s)}</span>
                 `).join('');
             }
 
